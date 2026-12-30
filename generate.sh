@@ -10,6 +10,9 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/out"
 rm -rf "$zapret/flowseal"
 lua=()
+# nfqws2 needs root even for a check: it sets capabilities before dropping privileges
+as_root=()
+[ "$(id -u)" -eq 0 ] || as_root=(sudo)
 for f in lib antidpi auto; do lua+=("--lua-init=@$zapret/lua/zapret-$f.lua"); done
 
 python3 "$here/flowseal2linux.py" "$flowseal" > "$tmp/names"
@@ -19,8 +22,8 @@ while IFS= read -r name; do
     python3 "$here/flowseal2linux.py" "$flowseal" "$name" --zapret "$zapret" > /dev/null
     opt=$(. "$zapret/config" >/dev/null 2>&1; printf '%s' "$NFQWS2_OPT")
     # word splitting is intended here
-    "$zapret/nfq2/nfqws2" --qnum=200 --intercept=0 "${lua[@]}" $opt > "$tmp/log" 2>&1 ||
-        { echo "Rejected: $name"; tail -n 20 "$tmp/log"; exit 1; }
+    "${as_root[@]}" "$zapret/nfq2/nfqws2" --qnum=200 --intercept=0 "${lua[@]}" $opt > "$tmp/log" 2>&1 ||
+        { echo "Rejected: $name"; cat "$tmp/log"; exit 1; }
     { echo "NFQWS2_ENABLE=1"
       python3 "$here/flowseal2linux.py" "$flowseal" "$name" --zapret "$zapret" --dry-run
     } > "$tmp/out/${name// /_}.conf"
