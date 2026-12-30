@@ -1,0 +1,36 @@
+name: update-configs
+on:
+  schedule:
+    - cron: "17 3 * * *"   # daily, UTC
+  workflow_dispatch:
+  push:
+    paths: [flowseal2linux.py, generate.sh, .github/workflows/update.yml]
+permissions:
+  contents: write
+concurrency: update-configs
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build nfqws2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnetfilter-queue-dev libmnl-dev libcap-dev zlib1g-dev libluajit-5.1-dev pkg-config
+          # same path as on a real system, because configs contain absolute paths
+          sudo git clone --depth 1 https://github.com/bol-van/zapret2 /opt/zapret2
+          sudo chown -R "$USER" /opt/zapret2
+          make -C /opt/zapret2/nfq2 -j"$(nproc)"
+      - name: Generate
+        run: |
+          git clone --depth 1 https://github.com/Flowseal/zapret-discord-youtube "$RUNNER_TEMP/flowseal"
+          bash generate.sh "$RUNNER_TEMP/flowseal" /opt/zapret2
+      - name: Commit if changed
+        run: |
+          git add -A configs flowseal
+          # upstream-commit alone is not a reason to commit
+          git diff --cached --quiet -- configs flowseal ':!configs/upstream-commit' && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "configs: Flowseal $(cut -c1-7 configs/upstream-commit)"
+          git push
