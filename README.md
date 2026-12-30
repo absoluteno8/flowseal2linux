@@ -24,7 +24,7 @@ sudo systemctl restart zapret2
 To try another strategy, restore `config.bak` first.
 
 Other options (Game Filter, YouTube WS mode): run the converter yourself,
-see `python3 flowseal2linux.py -h`. Automatic updates on your machine: see `vm/`.
+see `python3 flowseal2linux.py -h`.
 
 ## Credits
 

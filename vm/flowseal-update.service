@@ -1,9 +1,0 @@
-[Unit]
-Description=Update zapret2 strategy from Flowseal
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-Type=oneshot
-Environment="STRATEGY=general"
-ExecStart=/usr/bin/bash /opt/flowseal-update/apply.sh
