@@ -14,17 +14,12 @@ This does **not** mean it works with your provider.
 zapret2 must be installed in `/opt/zapret2`.
 
 ```bash
-sudo cp -r flowseal /opt/zapret2/
-sudo cp /opt/zapret2/config /opt/zapret2/config.bak
-# settings at the end of the file override the earlier ones
-cat configs/general.conf | sudo tee -a /opt/zapret2/config > /dev/null
-sudo systemctl restart zapret2
+./install.sh                 # list strategies
+sudo ./install.sh general    # install one, run again to switch
 ```
 
-To try another strategy, restore `config.bak` first.
-
 Other options (Game Filter, YouTube WS mode): run the converter yourself,
-see `python3 flowseal2linux.py -h`.
+see `python3 flowseal2linux.py -h`. Automatic updates on your machine: see `vm/`.
 
 ## Credits
 
